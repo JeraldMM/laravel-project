@@ -81,14 +81,25 @@ class LendingRequest extends Model
     }
 
     /**
-     * Approve the lending request.
+     * Approve the lending request and create a lending record.
      */
     public function approve(): bool
     {
         if ($this->status !== 'pending') {
             return false;
         }
-        return $this->update(['status' => 'approved']);
+
+        // Update status to approved
+        $this->update(['status' => 'approved']);
+
+        // Create a new lending record
+        Record::create([
+            'request_ID' => $this->request_ID,
+            'borrow_date' => now()->toDateString(),
+            'due_date' => $this->return_date, 
+        ]);
+
+        return true;
     }
 
     /**

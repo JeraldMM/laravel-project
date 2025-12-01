@@ -36,10 +36,10 @@ Route::resource('approvers', ApproverController::class);
 Route::resource('system-administrators', SystemAdministratorController::class);
 
 // Record Routes (Lending Records)
+Route::get('records/overdue', [RecordController::class, 'overdue'])
+    ->name('records.overdue');
 Route::resource('records', RecordController::class, ['only' => ['index', 'show']]);
 Route::get('records/{record}/return', [RecordController::class, 'returnForm'])
     ->name('records.return-form');
 Route::post('records/{record}/return', [RecordController::class, 'recordReturn'])
     ->name('records.record-return');
-Route::get('records/overdue', [RecordController::class, 'overdue'])
-    ->name('records.overdue');
