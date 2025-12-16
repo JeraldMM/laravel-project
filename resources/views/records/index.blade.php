@@ -1,89 +1,89 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container mx-auto px-4 py-8">
-    <div class="flex justify-between items-center mb-6">
-        <h1 class="text-3xl font-bold">Lending Records</h1>
-        <div class="space-x-2">
-            <a href="{{ route('records.overdue') }}" class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded">
-                View Overdue Equipment
-            </a>
-        </div>
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <h1 class="h2 mb-0">
+            <i class="bi bi-clipboard-check"></i> Lending Records
+        </h1>
+        <a href="{{ route('records.overdue') }}" class="btn btn-danger">
+            <i class="bi bi-exclamation-triangle"></i> View Overdue
+        </a>
     </div>
+</div>
 
-    @if (session('success'))
-        <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
-            {{ session('success') }}
-        </div>
-    @endif
+<div class="card">
+    <div class="card-body">
+        @if ($records->count() > 0)
+            <div class="table-responsive">
+                <table class="table table-hover table-sm">
+                    <thead>
+                        <tr>
+                            <th class="align-middle">Record ID</th>
+                            <th class="align-middle">Borrower</th>
+                            <th class="align-middle">Equipment</th>
+                            <th class="align-middle">Borrow Date</th>
+                            <th class="align-middle">Due Date</th>
+                            <th class="align-middle">Return Date</th>
+                            <th class="align-middle">Status</th>
+                            <th class="align-middle text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($records as $record)
+                            <tr>
+                                <td class="align-middle">{{ $record->getKey() }}</td>
+                                <td class="align-middle">{{ $record->lendingRequest->borrower->name }}</td>
+                                <td class="align-middle">{{ $record->lendingRequest->equipment->equipment_name }}</td>
+                                <td class="align-middle">{{ $record->borrow_date }}</td>
+                                <td class="align-middle">
+                                    <span class="@if($record->isOverdue() && !$record->isReturned()) text-danger fw-bold @endif">
+                                        {{ $record->due_date }}
+                                        @if($record->isOverdue() && !$record->isReturned())
+                                            <span class="badge bg-danger">{{ $record->daysOverdue() }} days overdue</span>
+                                        @endif
+                                    </span>
+                                </td>
+                                <td class="align-middle">
+                                    @if($record->isReturned())
+                                        {{ $record->return_date }}
+                                    @else
+                                        <span class="text-warning fw-semibold">Not Returned</span>
+                                    @endif
+                                </td>
+                                <td class="align-middle">
+                                    @if($record->isReturned())
+                                        <span class="badge bg-success">Returned</span>
+                                    @else
+                                        <span class="badge bg-warning">Active</span>
+                                    @endif
+                                </td>
+                                <td class="align-middle text-center">
+                                    <a href="{{ route('records.show', $record->getKey()) }}" 
+                                       class="btn btn-sm btn-info" title="View">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    @if(!$record->isReturned())
+                                        <a href="{{ route('records.return-form', $record->getKey()) }}" 
+                                           class="btn btn-sm btn-success" title="Record Return">
+                                            <i class="bi bi-check-lg"></i>
+                                        </a>
+                                    @endif
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
 
-    @if (session('error'))
-        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
-            {{ session('error') }}
-        </div>
-    @endif
-
-    <div class="overflow-x-auto bg-white rounded-lg shadow">
-        <table class="min-w-full">
-            <thead class="bg-gray-100 border-b">
-                <tr>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">Record ID</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">Borrower</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">Equipment</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">Borrow Date</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">Due Date</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">Return Date</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">Status</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">Actions</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-200">
-                @forelse ($records as $record)
-                    <tr class="hover:bg-gray-50">
-                        <td class="px-6 py-4 text-sm text-gray-900">{{ $record->getKey() }}</td>
-                        <td class="px-6 py-4 text-sm text-gray-900">{{ $record->lendingRequest->borrower->name }}</td>
-                        <td class="px-6 py-4 text-sm text-gray-900">{{ $record->lendingRequest->equipment->equipment_name }}</td>
-                        <td class="px-6 py-4 text-sm text-gray-900">{{ $record->borrow_date }}</td>
-                        <td class="px-6 py-4 text-sm text-gray-900">
-                            <span class="{{ $record->isOverdue() && !$record->isReturned() ? 'text-red-600 font-bold' : '' }}">
-                                {{ $record->due_date }}
-                                @if($record->isOverdue() && !$record->isReturned())
-                                    <span class="text-xs bg-red-100 text-red-800 px-2 py-1 rounded">({{ $record->daysOverdue() }} days overdue)</span>
-                                @endif
-                            </span>
-                        </td>
-                        <td class="px-6 py-4 text-sm text-gray-900">
-                            @if($record->isReturned())
-                                {{ $record->return_date }}
-                            @else
-                                <span class="text-yellow-600 font-semibold">Not Returned</span>
-                            @endif
-                        </td>
-                        <td class="px-6 py-4 text-sm">
-                            @if($record->isReturned())
-                                <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-xs font-medium">Returned</span>
-                            @else
-                                <span class="px-3 py-1 bg-yellow-100 text-yellow-800 rounded-full text-xs font-medium">Active</span>
-                            @endif
-                        </td>
-                        <td class="px-6 py-4 text-sm">
-                            <a href="{{ route('records.show', $record->getKey()) }}" class="text-blue-500 hover:text-blue-700 mr-3">View</a>
-                            @if(!$record->isReturned())
-                                <a href="{{ route('records.return-form', $record->getKey()) }}" class="text-green-500 hover:text-green-700">Record Return</a>
-                            @endif
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="8" class="px-6 py-4 text-center text-gray-500">No lending records found.</td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
-
-    <div class="mt-6">
-        {{ $records->links() }}
+            <div class="mt-4 d-flex justify-content-center">
+                {{ $records->links('pagination::bootstrap-5') }}
+            </div>
+        @else
+            <div class="alert alert-info text-center mb-0">
+                <i class="bi bi-info-circle"></i> No lending records found.
+            </div>
+        @endif
     </div>
 </div>
 @endsection

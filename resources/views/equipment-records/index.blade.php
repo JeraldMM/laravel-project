@@ -1,67 +1,82 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container mx-auto px-4 py-8">
-    <div class="flex justify-between items-center mb-6">
-        <h1 class="text-3xl font-bold">Equipment Records</h1>
-        <a href="{{ route('equipment-records.create') }}" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
-            Add New Equipment
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <h1 class="h2 mb-0">
+            <i class="bi bi-box-seam"></i> Equipment Records
+        </h1>
+        <a href="{{ route('equipment-records.create') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Add Equipment
         </a>
     </div>
+</div>
 
-    @if (session('success'))
-        <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
-            {{ session('success') }}
-        </div>
-    @endif
+<div class="card">
+    <div class="card-body">
+        @if ($equipments->count() > 0)
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th class="align-middle">ID</th>
+                            <th class="align-middle">Equipment Name</th>
+                            <th class="align-middle">Category</th>
+                            <th class="align-middle">Quantity</th>
+                            <th class="align-middle">Condition</th>
+                            <th class="align-middle">Status</th>
+                            <th class="align-middle text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($equipments as $equipment)
+                            <tr>
+                                <td class="align-middle">{{ $equipment->equipment_ID }}</td>
+                                <td class="align-middle">{{ $equipment->equipment_name }}</td>
+                                <td class="align-middle">{{ $equipment->calatergy }}</td>
+                                <td class="align-middle"><span class="badge bg-secondary">{{ $equipment->quantity }}</span></td>
+                                <td class="align-middle">
+                                    <span class="badge bg-light text-dark">{{ ucfirst($equipment->condition) }}</span>
+                                </td>
+                                <td class="align-middle">
+                                    <span class="badge @if($equipment->status === 'available') bg-success @else bg-danger @endif">
+                                        {{ ucfirst($equipment->status) }}
+                                    </span>
+                                </td>
+                                <td class="align-middle text-center">
+                                    <a href="{{ route('equipment-records.show', $equipment->equipment_ID) }}" 
+                                       class="btn btn-sm btn-info" title="View">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a href="{{ route('equipment-records.edit', $equipment->equipment_ID) }}" 
+                                       class="btn btn-sm btn-warning" title="Edit">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form method="POST" action="{{ route('equipment-records.destroy', $equipment->equipment_ID) }}" 
+                                          style="display:inline;" 
+                                          onsubmit="return confirm('Are you sure you want to delete this equipment?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-sm btn-danger" title="Delete">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
 
-    <div class="overflow-x-auto bg-white rounded-lg shadow">
-        <table class="min-w-full">
-            <thead class="bg-gray-100 border-b">
-                <tr>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase">ID</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase">Equipment Name</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase">Category</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase">Quantity</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase">Condition</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase">Status</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase">Actions</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-200">
-                @forelse ($equipments as $equipment)
-                    <tr class="hover:bg-gray-50">
-                        <td class="px-6 py-4 text-sm text-gray-900">{{ $equipment->equipment_ID }}</td>
-                        <td class="px-6 py-4 text-sm text-gray-900">{{ $equipment->equipment_name }}</td>
-                        <td class="px-6 py-4 text-sm text-gray-900">{{ $equipment->calatergy }}</td>
-                        <td class="px-6 py-4 text-sm text-gray-900">{{ $equipment->quantity }}</td>
-                        <td class="px-6 py-4 text-sm text-gray-900">{{ $equipment->condition }}</td>
-                        <td class="px-6 py-4 text-sm">
-                            <span class="px-3 py-1 rounded-full text-xs font-medium @if($equipment->status === 'available') bg-green-100 text-green-800 @else bg-red-100 text-red-800 @endif">
-                                {{ ucfirst($equipment->status) }}
-                            </span>
-                        </td>
-                        <td class="px-6 py-4 text-sm">
-                            <a href="{{ route('equipment-records.show', $equipment->equipment_ID) }}" class="text-blue-500 hover:text-blue-700 mr-3">View</a>
-                            <a href="{{ route('equipment-records.edit', $equipment->equipment_ID) }}" class="text-green-500 hover:text-green-700 mr-3">Edit</a>
-                            <form method="POST" action="{{ route('equipment-records.destroy', $equipment->equipment_ID) }}" style="display:inline;" onsubmit="return confirm('Are you sure?');">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="text-red-500 hover:text-red-700">Delete</button>
-                            </form>
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="7" class="px-6 py-4 text-center text-gray-500">No equipment found.</td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
-
-    <div class="mt-6">
-        {{ $equipments->links() }}
+            <div class="mt-4 d-flex justify-content-center">
+                {{ $equipments->links('pagination::bootstrap-5') }}
+            </div>
+        @else
+            <div class="alert alert-info text-center mb-0">
+                <i class="bi bi-info-circle"></i> No equipment records found. 
+                <a href="{{ route('equipment-records.create') }}" class="alert-link">Create one now</a>
+            </div>
+        @endif
     </div>
 </div>
 @endsection

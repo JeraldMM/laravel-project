@@ -1,71 +1,78 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container mx-auto px-4 py-8">
-    <div class="flex justify-between items-center mb-6">
-        <h1 class="text-3xl font-bold">Borrowers</h1>
-        <a href="{{ route('borrowers.create') }}" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
-            Add New Borrower
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <h1 class="h2 mb-0">
+            <i class="bi bi-people"></i> Borrowers
+        </h1>
+        <a href="{{ route('borrowers.create') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Add New Borrower
         </a>
     </div>
+</div>
 
-    @if (session('success'))
-        <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
-            {{ session('success') }}
-        </div>
-    @endif
+<div class="card">
+    <div class="card-body">
+        @if ($borrowers->count() > 0)
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th class="align-middle">ID</th>
+                            <th class="align-middle">Name</th>
+                            <th class="align-middle">Email</th>
+                            <th class="align-middle">Contact</th>
+                            <th class="align-middle">Role</th>
+                            <th class="align-middle text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($borrowers as $borrower)
+                            <tr>
+                                <td class="align-middle">{{ $borrower->getKey() }}</td>
+                                <td class="align-middle">{{ $borrower->name }}</td>
+                                <td class="align-middle">{{ $borrower->email }}</td>
+                                <td class="align-middle">{{ $borrower->contact_no }}</td>
+                                <td class="align-middle">
+                                    <span class="badge bg-info">
+                                        {{ ucfirst($borrower->role) }}
+                                    </span>
+                                </td>
+                                <td class="align-middle text-center">
+                                    <a href="{{ route('borrowers.show', $borrower->getKey()) }}" 
+                                       class="btn btn-sm btn-info" title="View">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a href="{{ route('borrowers.edit', $borrower->getKey()) }}" 
+                                       class="btn btn-sm btn-warning" title="Edit">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form method="POST" action="{{ route('borrowers.destroy', $borrower->getKey()) }}" 
+                                          style="display:inline;" 
+                                          onsubmit="return confirm('Are you sure you want to delete this borrower?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-sm btn-danger" title="Delete">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
 
-    @if (session('error'))
-        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
-            {{ session('error') }}
-        </div>
-    @endif
-
-    <div class="overflow-x-auto bg-white rounded-lg shadow">
-        <table class="min-w-full">
-            <thead class="bg-gray-100 border-b">
-                <tr>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">ID</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">Name</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">Email</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">Contact</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">Role</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">Actions</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-200">
-                @forelse ($borrowers as $borrower)
-                    <tr class="hover:bg-gray-50">
-                        <td class="px-6 py-4 text-sm text-gray-900">{{ $borrower->getKey() }}</td>
-                        <td class="px-6 py-4 text-sm text-gray-900">{{ $borrower->name }}</td>
-                        <td class="px-6 py-4 text-sm text-gray-900">{{ $borrower->email }}</td>
-                        <td class="px-6 py-4 text-sm text-gray-900">{{ $borrower->contact_no }}</td>
-                        <td class="px-6 py-4 text-sm text-gray-900">
-                            <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-medium">
-                                {{ ucfirst($borrower->role) }}
-                            </span>
-                        </td>
-                        <td class="px-6 py-4 text-sm">
-                            <a href="{{ route('borrowers.show', $borrower->getKey()) }}" class="text-blue-500 hover:text-blue-700 mr-3">View</a>
-                            <a href="{{ route('borrowers.edit', $borrower->getKey()) }}" class="text-green-500 hover:text-green-700 mr-3">Edit</a>
-                            <form method="POST" action="{{ route('borrowers.destroy', $borrower->getKey()) }}" style="display:inline;" onsubmit="return confirm('Are you sure?');">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="text-red-500 hover:text-red-700">Delete</button>
-                            </form>
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="6" class="px-6 py-4 text-center text-gray-500">No borrowers found.</td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
-
-    <div class="mt-6">
-        {{ $borrowers->links() }}
+            <div class="mt-4 d-flex justify-content-center">
+                {{ $borrowers->links('pagination::bootstrap-5') }}
+            </div>
+        @else
+            <div class="alert alert-info text-center mb-0">
+                <i class="bi bi-info-circle"></i> No borrowers found. 
+                <a href="{{ route('borrowers.create') }}" class="alert-link">Create one now</a>
+            </div>
+        @endif
     </div>
 </div>
 @endsection

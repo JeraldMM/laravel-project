@@ -1,57 +1,66 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container mx-auto px-4 py-8">
-    <div class="flex justify-between items-center mb-6">
-        <h1 class="text-3xl font-bold">Approvers</h1>
-        <a href="{{ route('approvers.create') }}" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
-            Add New Approver
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <h1 class="h2 mb-0">
+            <i class="bi bi-check-circle"></i> Approvers
+        </h1>
+        <a href="{{ route('approvers.create') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Add Approver
         </a>
     </div>
+</div>
 
-    @if (session('success'))
-        <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
-            {{ session('success') }}
-        </div>
-    @endif
-
-    <div class="overflow-x-auto bg-white rounded-lg shadow">
-        <table class="min-w-full">
-            <thead class="bg-gray-100 border-b">
-                <tr>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase">ID</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase">Name</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase">Email</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase">Actions</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-200">
-                @forelse ($approvers as $approver)
-                    <tr class="hover:bg-gray-50">
-                        <td class="px-6 py-4 text-sm text-gray-900">{{ $approver->approver_ID }}</td>
-                        <td class="px-6 py-4 text-sm text-gray-900">{{ $approver->Name }}</td>
-                        <td class="px-6 py-4 text-sm text-gray-900">{{ $approver->email }}</td>
-                        <td class="px-6 py-4 text-sm">
-                            <a href="{{ route('approvers.show', $approver->approver_ID) }}" class="text-blue-500 hover:text-blue-700 mr-3">View</a>
-                            <a href="{{ route('approvers.edit', $approver->approver_ID) }}" class="text-green-500 hover:text-green-700 mr-3">Edit</a>
-                            <form method="POST" action="{{ route('approvers.destroy', $approver->approver_ID) }}" style="display:inline;" onsubmit="return confirm('Are you sure?');">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="text-red-500 hover:text-red-700">Delete</button>
-                            </form>
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="4" class="px-6 py-4 text-center text-gray-500">No approvers found.</td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
-
-    <div class="mt-6">
-        {{ $approvers->links() }}
+<div class="card">
+    <div class="card-body">
+        @if ($approvers->count() > 0)
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th class="align-middle">ID</th>
+                            <th class="align-middle">Name</th>
+                            <th class="align-middle">Email</th>
+                            <th class="align-middle text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($approvers as $approver)
+                            <tr>
+                                <td class="align-middle">{{ $approver->approver_ID }}</td>
+                                <td class="align-middle">{{ $approver->Name }}</td>
+                                <td class="align-middle"><a href="mailto:{{ $approver->email }}">{{ $approver->email }}</a></td>
+                                <td class="align-middle text-center">
+                                    <a href="{{ route('approvers.show', $approver->approver_ID) }}" 
+                                       class="btn btn-sm btn-info" title="View">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a href="{{ route('approvers.edit', $approver->approver_ID) }}" 
+                                       class="btn btn-sm btn-warning" title="Edit">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form method="POST" action="{{ route('approvers.destroy', $approver->approver_ID) }}" 
+                                          style="display:inline;" 
+                                          onsubmit="return confirm('Are you sure you want to delete this approver?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-sm btn-danger" title="Delete">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @else
+            <div class="alert alert-info text-center mb-0">
+                <i class="bi bi-info-circle"></i> No approvers found. 
+                <a href="{{ route('approvers.create') }}" class="alert-link">Create one now</a>
+            </div>
+        @endif
     </div>
 </div>
 @endsection

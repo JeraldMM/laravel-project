@@ -1,67 +1,107 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container mx-auto px-4 py-8">
-    <div class="mb-6">
-        <a href="{{ route('borrowers.index') }}" class="text-blue-500 hover:text-blue-700">&larr; Back to Borrowers</a>
-    </div>
+<div class="mb-3">
+    <a href="{{ route('borrowers.index') }}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i> Back to Borrowers
+    </a>
+</div>
 
-    <div class="bg-white rounded-lg shadow p-6 max-w-lg">
-        <h1 class="text-3xl font-bold mb-6">Borrower Details</h1>
-
-        <div class="space-y-4">
-            <div class="border-b pb-4">
-                <p class="text-gray-600 text-sm">ID</p>
-                    <p class="text-lg font-semibold">{{ $borrower->getKey() }}</p>
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-person-vcard"></i> Borrower Details
+                </h5>
             </div>
+            <div class="card-body">
+                <div class="row mb-3 border-bottom pb-3">
+                    <div class="col-sm-4">
+                        <strong>ID:</strong>
+                    </div>
+                    <div class="col-sm-8">
+                        {{ $borrower->getKey() }}
+                    </div>
+                </div>
 
-            <div class="border-b pb-4">
-                <p class="text-gray-600 text-sm">Name</p>
-                <p class="text-lg font-semibold">{{ $borrower->name }}</p>
+                <div class="row mb-3 border-bottom pb-3">
+                    <div class="col-sm-4">
+                        <strong>Name:</strong>
+                    </div>
+                    <div class="col-sm-8">
+                        {{ $borrower->name }}
+                    </div>
+                </div>
+
+                <div class="row mb-3 border-bottom pb-3">
+                    <div class="col-sm-4">
+                        <strong>Email:</strong>
+                    </div>
+                    <div class="col-sm-8">
+                        <a href="mailto:{{ $borrower->email }}">{{ $borrower->email }}</a>
+                    </div>
+                </div>
+
+                <div class="row mb-3 border-bottom pb-3">
+                    <div class="col-sm-4">
+                        <strong>Contact:</strong>
+                    </div>
+                    <div class="col-sm-8">
+                        {{ $borrower->contact_no }}
+                    </div>
+                </div>
+
+                <div class="row mb-3 border-bottom pb-3">
+                    <div class="col-sm-4">
+                        <strong>Address:</strong>
+                    </div>
+                    <div class="col-sm-8">
+                        {{ $borrower->address }}
+                    </div>
+                </div>
+
+                <div class="row mb-3 border-bottom pb-3">
+                    <div class="col-sm-4">
+                        <strong>Role:</strong>
+                    </div>
+                    <div class="col-sm-8">
+                        <span class="badge bg-info">{{ ucfirst($borrower->role) }}</span>
+                    </div>
+                </div>
+
+                <div class="row mb-3 border-bottom pb-3">
+                    <div class="col-sm-4">
+                        <strong>Created:</strong>
+                    </div>
+                    <div class="col-sm-8">
+                        {{ $borrower->created_at->format('M d, Y H:i') }}
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-sm-4">
+                        <strong>Updated:</strong>
+                    </div>
+                    <div class="col-sm-8">
+                        {{ $borrower->updated_at->format('M d, Y H:i') }}
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2 mt-4 pt-3 border-top">
+                    <a href="{{ route('borrowers.edit', $borrower->getKey()) }}" class="btn btn-warning">
+                        <i class="bi bi-pencil"></i> Edit
+                    </a>
+                    <form method="POST" action="{{ route('borrowers.destroy', $borrower->getKey()) }}" style="display:inline;" 
+                          onsubmit="return confirm('Are you sure you want to delete this borrower?');">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash"></i> Delete
+                        </button>
+                    </form>
+                </div>
             </div>
-
-            <div class="border-b pb-4">
-                <p class="text-gray-600 text-sm">Email</p>
-                <p class="text-lg font-semibold">{{ $borrower->email }}</p>
-            </div>
-
-            <div class="border-b pb-4">
-                <p class="text-gray-600 text-sm">Contact Number</p>
-                <p class="text-lg font-semibold">{{ $borrower->contact_no }}</p>
-            </div>
-
-            <div class="border-b pb-4">
-                <p class="text-gray-600 text-sm">Address</p>
-                <p class="text-lg font-semibold">{{ $borrower->address }}</p>
-            </div>
-
-            <div class="border-b pb-4">
-                <p class="text-gray-600 text-sm">Role</p>
-                <p class="text-lg font-semibold">{{ ucfirst($borrower->role) }}</p>
-            </div>
-
-            <div class="border-b pb-4">
-                <p class="text-gray-600 text-sm">Created At</p>
-                <p class="text-lg font-semibold">{{ $borrower->created_at->format('M d, Y H:i') }}</p>
-            </div>
-
-            <div class="border-b pb-4">
-                <p class="text-gray-600 text-sm">Updated At</p>
-                <p class="text-lg font-semibold">{{ $borrower->updated_at->format('M d, Y H:i') }}</p>
-            </div>
-        </div>
-
-        <div class="flex space-x-4 mt-8">
-            <a href="{{ route('borrowers.edit', $borrower->getKey()) }}" class="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded">
-                Edit
-            </a>
-            <form method="POST" action="{{ route('borrowers.destroy', $borrower->getKey()) }}" style="display:inline;" onsubmit="return confirm('Are you sure?');">
-                @csrf
-                @method('DELETE')
-                <button type="submit" class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded">
-                    Delete
-                </button>
-            </form>
         </div>
     </div>
 </div>
